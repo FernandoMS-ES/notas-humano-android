@@ -22,28 +22,21 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y \
-            python3-pip build-essential git \
+            build-essential git \
             python3-dev ffmpeg \
             libsdl2-dev libsdl2-image-dev libsdl2-mixer-dev libsdl2-ttf-dev \
             libportmidi-dev libswscale-dev libavformat-dev libavcodec-dev \
-            zlib1g-dev libgstreamer1.0-dev gstreamer1.0-plugins-base \
-            gstreamer1.0-plugins-good zip unzip openjdk-17-jdk \
-            autoconf libtool pkg-config
+            zlib1g-dev zip unzip openjdk-17-jdk \
+            autoconf libtool pkg-config cmake
 
       - name: Install Python dependencies
         run: |
           pip install --upgrade pip
           pip install buildozer cython==0.29.36
 
-      - name: Set up Android SDK licenses
-        run: |
-          mkdir -p $HOME/.android
-          echo "count=0" > $HOME/.android/repositories.cfg
-
       - name: Build APK with Buildozer
         run: |
-          cd $GITHUB_WORKSPACE
-          yes | buildozer android debug 2>&1 | tail -100
+          yes | buildozer android debug 2>&1
         env:
           ANDROIDAPI: "33"
           ANDROIDMINAPI: "21"
