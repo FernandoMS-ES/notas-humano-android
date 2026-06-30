@@ -13,33 +13,32 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Python
+      - name: Set up Python 3.11
         uses: actions/setup-python@v5
         with:
-          python-version: '3.10'
+          python-version: '3.11'
 
       - name: Install system dependencies
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y \
             build-essential git \
-            python3-dev ffmpeg \
+            python3-dev \
             libsdl2-dev libsdl2-image-dev libsdl2-mixer-dev libsdl2-ttf-dev \
-            libportmidi-dev libswscale-dev libavformat-dev libavcodec-dev \
-            zlib1g-dev zip unzip openjdk-17-jdk \
-            autoconf libtool pkg-config cmake
+            libportmidi-dev zlib1g-dev zip unzip \
+            openjdk-17-jdk autoconf libtool pkg-config cmake
 
-      - name: Install Python dependencies
+      - name: Install Python dependencies (pinned versions)
         run: |
           pip install --upgrade pip
-          pip install buildozer cython==0.29.36
+          pip install \
+            buildozer==1.5.0 \
+            cython==0.29.36 \
+            "python-for-android==2024.1.21"
 
       - name: Build APK with Buildozer
         run: |
-          yes | buildozer android debug 2>&1
-        env:
-          ANDROIDAPI: "33"
-          ANDROIDMINAPI: "21"
+          buildozer android debug 2>&1
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
