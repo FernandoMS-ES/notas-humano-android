@@ -1,6 +1,6 @@
 """
 Notas do Ser Humano — Android (Kivy)
-Silhueta com água animada + blocos de anotações + exportar PDF
+Silhueta com água animada + blocos de anotações + exportar TXT
 """
 import math
 import datetime
@@ -31,16 +31,6 @@ try:
 except ImportError:
     PIL_OK = False
 
-try:
-    from reportlab.pdfgen import canvas as rl_canvas
-    from reportlab.lib.pagesizes import A4
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer
-    from reportlab.lib.units import cm
-    from reportlab.lib import colors as rl_colors
-    RL_OK = True
-except ImportError:
-    RL_OK = False
 
 try:
     from android.permissions import request_permissions, Permission  # type: ignore
@@ -436,7 +426,7 @@ class NotasApp(App):
         action_bar.add_widget(abtn("Limpar",      BTN_DEL, self._clear))
         action_bar.add_widget(abtn("Importar",
                                    get_color_from_hex("#1a5c3a"), self._import))
-        action_bar.add_widget(abtn("Exportar PDF", ACCENT,  self._export_btn))
+        action_bar.add_widget(abtn("Exportar TXT", ACCENT,  self._export_btn))
 
         root.add_widget(title_row)
         root.add_widget(accent_line)
@@ -557,7 +547,7 @@ class NotasApp(App):
         self.rm_img_btn.opacity = 0
         self.rm_img_btn.disabled = True
 
-    # ── export PDF ────────────────────────────────────────────────────────────
+    # ── export TXT ────────────────────────────────────────────────────────────
     def export_pdf(self, *_):
         self._export_btn()
 
@@ -565,9 +555,6 @@ class NotasApp(App):
         has = any(self.notes.get(c, "").strip() for c in self.categories)
         if not has:
             self._alert("Vazio", "Preencha pelo menos um bloco antes de exportar.")
-            return
-        if not RL_OK:
-            self._alert("Erro", "ReportLab não encontrado.\npip install reportlab")
             return
 
         ts = datetime.datetime.now().strftime("%Y%m%d_%H%M")
@@ -577,39 +564,23 @@ class NotasApp(App):
         else:
             out_dir = os.path.expanduser("~/Documents")
         os.makedirs(out_dir, exist_ok=True)
-        path = os.path.join(out_dir, f"notas_{ts}.pdf")
+        path = os.path.join(out_dir, f"notas_{ts}.txt")
 
         try:
-            doc    = SimpleDocTemplate(path, pagesize=A4,
-                                       topMargin=2*cm, bottomMargin=2*cm,
-                                       leftMargin=2*cm, rightMargin=2*cm)
-            styles = getSampleStyleSheet()
-            story  = []
-
-            title_style = ParagraphStyle("t", parent=styles["Title"],
-                                         textColor=rl_colors.HexColor("#e94560"))
-            date_style  = ParagraphStyle("d", parent=styles["Normal"],
-                                         textColor=rl_colors.gray, fontSize=9,
-                                         alignment=1)
-            head_style  = ParagraphStyle("h", parent=styles["Heading1"],
-                                         textColor=rl_colors.HexColor("#0f3460"))
-
-            story.append(Paragraph(self.title_str, title_style))
-            story.append(Spacer(1, 0.3*cm))
-            story.append(Paragraph(
-                f"Exportado em {datetime.datetime.now():%d/%m/%Y às %H:%M}",
-                date_style))
-            story.append(Spacer(1, 0.6*cm))
-
+            lines = []
+            lines.append(self.title_str)
+            lines.append(f"Exportado em {datetime.datetime.now():%d/%m/%Y às %H:%M}")
+            lines.append("=" * 50)
+            lines.append("")
             for cat in self.categories:
                 text = self.notes.get(cat, "").strip()
                 if text:
-                    story.append(Paragraph(cat, head_style))
-                    story.append(Paragraph(text, styles["Normal"]))
-                    story.append(Spacer(1, 0.4*cm))
-
-            doc.build(story)
-            self._alert("Exportado!", f"PDF salvo em:\n{path}")
+                    lines.append(f"[ {cat} ]")
+                    lines.append(text)
+                    lines.append("")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write("\n".join(lines))
+            self._alert("Exportado!", f"TXT salvo em:\n{path}")
         except Exception as e:
             self._alert("Erro", str(e))
 

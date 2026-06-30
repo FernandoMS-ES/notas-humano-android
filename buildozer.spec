@@ -5,7 +5,7 @@ package.domain = org.notashumano
 source.dir = .
 source.include_exts = py,png,jpg,kv,atlas
 version = 1.0
-requirements = python3,kivy==2.3.0,pillow,reportlab
+requirements = python3,kivy==2.3.0,pillow
 orientation = portrait
 fullscreen = 0
 android.permissions = READ_EXTERNAL_STORAGE,WRITE_EXTERNAL_STORAGE
